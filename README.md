@@ -81,8 +81,8 @@ first" opens a small set of the same joints at several strengths to try on your 
 Every strength is the author's own: his plug shapes for that strength are put on the
 part in place of the ones it is kept with, and wherever his file of that strength differs
 besides (the strength number engraved on the part, above all) that piece of his file is
-set in. Every part at every strength is checked against his own file. Joiners, which grip with bumps and threads of their
-own, use his file of that strength whole.
+set in. Every strength the builder offers is checked against his own file. Joiners, which grip with bumps and threads of their
+own, use his file of that strength whole; the grub joiner is kept at his recommended strength only.
 
 **Printing.** "Download for printing" shows how many of each part to print, about how
 much filament that is, and which parts want finer layers, then gives a zip with:
@@ -138,16 +138,17 @@ official joint shapes. Four kinds of joint are modelled:
 ## Parts made to order
 
 Blocks, twist blocks and covers of any size need nothing: the page makes them, at any
-joint strength. Wrap covers and hinges at other lengths are made by the launcher,
-which needs the Python packages; until they are there, "Make a part in another size" says
-what is missing:
+joint strength. Wrap covers and hinges at other lengths, and several blocks in one piece
+(up to three across and three high), are made by the launcher, which needs the Python
+packages; until they are there, "Make a part in another size" says what is missing:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
     .venv/bin/python serve.py
 
-The author's files these parts are cut from come with this repository: his five joint
-tools (MADOS-CAD-01 to 05) and the prints of his 100 mm hinge (MADOS-20HO), in `upstream/`.
+The author's files these parts are made with come with this repository, in `upstream/`:
+his five joint tools (MADOS-CAD-01 to 05), his 100 mm block and hinge (MADOS-20BE and
+20HO), and two joiners the openings are tried with (MADOS-20FC and 20GE).
 Generated parts are cut with the author's own joint tools, so they carry the same plug
 and socket shapes as his parts.
 
@@ -217,14 +218,17 @@ write the download, `share.js` puts a build in a
 link, and `sw.js` with `offline.js` keeps the builder working without a connection. `AGENTS.md` says how the code is arranged and what it keeps to; `CONTRIBUTING.md`
 says how to report a wrong joint or send a change.
 
-`app/data/` is rebuilt from the author's files: the STEP file of every part
-(`tools/fetch_upstream.py --step-only`) and the print files of the hinges and the 20AV block
-(`tools/fetch_upstream.py --recommended MADOS-20HA MADOS-20HB MADOS-20HC MADOS-20HD MADOS-20HK MADOS-20HM MADOS-20AV`).
-Printables only gives them to a person in a web browser, so each command lists the pages to
-download from and the command that puts the files in place.
-Then run `tools/build_app_data.py` (about a quarter of an hour; `build_app_data.py NAME...`
-rebuilds only the named parts) and `tools/build_tiles.py`, which cuts the repeating parts
-into sections and checks each against the mesh it was cut from.
+`app/data/` is rebuilt from the author's files, all of them (about 2 GB). Printables only
+gives them to a person in a web browser, so the first command lists the pages to download
+from and the command that puts the files in place:
+
+    .venv/bin/python tools/fetch_upstream.py            # where to get the files
+    .venv/bin/python tools/build_app_data.py            # about a quarter of an hour; NAME... rebuilds only those parts
+    .venv/bin/python tools/build_tiles.py               # cuts the repeating parts into sections and checks each
+    .venv/bin/python tools/build_patches.py             # what each strength of a part has besides its plugs
+    .venv/bin/python tools/check_strength.py            # every part at every strength against his own file
+
+Run them in this order: rebuilding a part drops its patches.
 
 ## How it is checked
 

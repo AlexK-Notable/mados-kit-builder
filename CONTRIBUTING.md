@@ -24,13 +24,13 @@ To run the quick tests you need Node 20 or newer, and nothing else:
 
     node --test tests/app/*.test.mjs
 
-To make parts you also need the Python packages, and to rebuild the data all of the author's
-files, most of which are not kept here. Printables only gives them to a person in a web browser, so
-the last command lists the pages to download from and how to put the files in place:
+To make parts you also need the Python packages:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
-    .venv/bin/python tools/fetch_upstream.py --step-only
+
+To rebuild the data you need the author's files as well, most of which are not kept here.
+The README says how, under "What is in here".
 
 `AGENTS.md` explains how the code is arranged and the rules it keeps to. Please read
 "What must stay true" there before changing how parts join.

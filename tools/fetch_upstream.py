@@ -20,8 +20,10 @@ script, or anything else, from inside upstream/.
 """
 import argparse
 import json
+import os
 import pathlib
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -109,6 +111,9 @@ def main():
         ap.error(f"there is no folder {a.folder}")
     models = json.loads((UP / "printables_models.json").read_text())["data"]["userModels"]["items"]
     wanted = set(a.parts)
+    unknown = wanted - {part_number(m["name"]) for m in models}
+    if unknown:
+        ap.error(f"not in the list of the author's parts: {', '.join(sorted(unknown))}")
     got = skipped = 0
     failed = []
     missing = {}
@@ -133,13 +138,18 @@ def main():
                 saved = here.get(plain(f["name"]), [])
                 read = next((read for size, read in saved if size == f["fileSize"]), None)
                 if read:
+                    try:
+                        data = read()
+                    except Exception as e:          # a zip that did not arrive whole
+                        failed.append((pn, f["name"], f"could not be read, download it again: {e}"))
+                        continue
                     dest.parent.mkdir(parents=True, exist_ok=True)
-                    dest.write_bytes(read())
+                    dest.write_bytes(data)
                     got += 1
                 elif saved:
                     failed.append((pn, f["name"], f"is {saved[0][0]} bytes, listed as {f['fileSize']}: "
                                    "not all of it arrived, or the author has changed it since the list was made"))
-                elif wanted:
+                else:
                     missing.setdefault((m["id"], pn), []).append(f["name"])
                 continue
             if refused:
@@ -165,13 +175,15 @@ def main():
         print("  FAILED", *row)
     if refused:
         print(f"\nPrintables does not give files to this script ({refused}).")
-    if missing:
-        chosen = ["--step-only"] * a.step_only + ["--recommended"] * a.recommended + a.parts
-        by_hand(missing, " ".join([sys.executable, "tools/fetch_upstream.py", *chosen]))
-    nothing = a.folder and not (got or skipped or failed or missing)
-    if nothing:
-        print(f"None of the author's files are in {a.folder}.")
-    sys.exit(1 if failed or missing or nothing else 0)
+    chosen = ["--step-only"] * a.step_only + ["--recommended"] * a.recommended + a.parts
+    if a.folder and not got:
+        print(f"Nothing new from the author is in {a.folder}.")
+    if missing and (chosen or refused):
+        command = [sys.executable, "tools/fetch_upstream.py", *chosen]
+        by_hand(missing, subprocess.list2cmdline(command) if os.name == "nt" else shlex.join(command))
+    elif missing:            # a folder of whatever was wanted: the rest is not asked for
+        print(f"{sum(map(len, missing.values()))} other files in the list are not here. Name a part to see where to get its files.")
+    sys.exit(1 if failed or (missing and (chosen or refused or not got)) else 0)
 
 
 if __name__ == "__main__":
