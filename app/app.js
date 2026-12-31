@@ -1833,7 +1833,7 @@ function rememberRecent(name) {
 
 function drawRecent() {
   let names = [];
-  try { names = JSON.parse(store.get(`${STORE}-recent`) ?? "[]").map((n) => catalog.renumbered?.[n] ?? n).filter((n) => scene.parts.has(n)); } catch { /* none */ }
+  try { names = [...new Set(JSON.parse(store.get(`${STORE}-recent`) ?? "[]").map((n) => catalog.renumbered?.[n] ?? n))].filter((n) => scene.parts.has(n)); } catch { /* none */ }
   const list = $("cards");
   list.querySelector("h2[data-heading='recent']")?.remove();
   list.querySelector(".cards[data-category='recent']")?.remove();
