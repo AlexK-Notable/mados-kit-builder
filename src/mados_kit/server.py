@@ -50,6 +50,9 @@ def generator():
 def in_words(error):
     """An error from the part generators, for someone who only wanted a part."""
     missing = re.search(r"expected one (?:STEP file|STL|recommended STL) for (MADOS-[A-Z0-9-]+)", str(error))
+    if missing and "found []" not in str(error):
+        return (f"There is more than one of the author's files for {missing.group(1)} in the folder "
+                f"upstream/{missing.group(1)}, where only one belongs. Take out the one you added and try again.")
     if missing:
         return (f"The author's file for {missing.group(1)}, which this part is cut from, is not on this computer. "
                 f"In the builder's folder, run {FETCH} {missing.group(1)}, download what it lists and try again.")

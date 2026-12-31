@@ -1374,7 +1374,7 @@ function strengthBlock(items) {
   const can = one ? scene.strengthsOf(one) : null;
   const fixed = one && can.length < 2;
   const about = one
-    ? (fixed ? `The author publishes this part at one strength only.` : `0 is the loosest, 9 the tightest. The author recommends ${one.fit.recommended} for this part.`)
+    ? (fixed ? `This part is kept at one strength, the one the author recommends.` : `0 is the loosest, 9 the tightest. The author recommends ${one.fit.recommended} for this part.`)
     : `0 is the loosest, 9 the tightest. Each part moves one step from where it is.`;
   const without = items.length - with_.length;
   return `
@@ -1949,7 +1949,7 @@ async function makeCustom() {
     if (row.hidden) continue;
     const input = row.querySelector("input, select");
     if (!input) continue;
-    query.set(input.name, input.type === "checkbox" ? (input.checked ? "1" : "") : input.value);
+    query.set(input.name, input.value);
   }
   const status = $("custom-status");
   status.textContent = "Making the part. This takes about a minute, and a few minutes for a large block…";

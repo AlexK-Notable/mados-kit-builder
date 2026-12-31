@@ -1,11 +1,6 @@
-# Official MADOS files (CC0): only those the launcher cuts parts from are committed,
-# the rest are downloaded (tools/fetch_upstream.py)
+# Official MADOS files (CC0) are downloaded, not committed (tools/fetch_upstream.py), apart from the
+# 18 the launcher makes parts with. Those were added by name (git add -f), so no other gets in.
 upstream/MADOS-*/*
-!upstream/MADOS-CAD-0[1-5]/*.step
-!upstream/MADOS-20HO/*.stl
-!upstream/MADOS-20BE/*.step
-!upstream/MADOS-20FC/*.step
-!upstream/MADOS-20GE/*Recommended.stl
 # Parts made to order while the app runs
 app/data/custom/
 out/

@@ -371,6 +371,9 @@ def in_words(entry):
 
 
 # ------------------------------------------------------------------ parts made to order
+WRAP_MADE_AT, HINGE_MADE_AT = 4, 3      # the strength generated ones are kept at, as in catalogue(); the page prints them at any
+
+
 def _whole(value, lo, hi, step, what):
     number = int(value)
     if number != float(value) or not lo <= number <= hi or number % step:
@@ -380,31 +383,25 @@ def _whole(value, lo, hi, step, what):
 
 def custom(kind, **q):
     """Build one made-to-order part: (part, label, category, note, print mesh or None).
-    Raises ValueError with a message for the person asking when a setting is out of range."""
-    strength = _whole(q.get("strength", 3), 0, 9, 1, "strength")
+    Raises ValueError with a message for the person asking when a setting is out of range.
+    Only what the page cannot make itself: single blocks, twist blocks and covers of any size
+    are its own (app/families.js), and so is the strength of the plugs, set on the part."""
     length = _whole(q.get("length", 40), 20, 300, 20, "length")
-    if kind in ("block", "twist") and length < 40:        # generators.channel_stick takes its two ends from a longer block
-        raise ValueError("Blocks and twist blocks made here start at 40 mm long. The 20 mm ones are in the parts list already.")
     if kind == "block":
-        a, b = _whole(q.get("across_a", 1), 1, 3, 1, "blocks across"), _whole(q.get("across_b", 1), 1, 3, 1, "blocks across")
-        label = f"Block {length} mm" + (f", {a} x {b} bundle" if (a, b) != (1, 1) else "")
-        return P.channel_block(length, (a, b)), label, "Custom", "Made to order: hollow block, sockets on every face.", None
-    if kind == "twist":
-        double = str(q.get("double", "")).lower() in ("1", "true", "yes", "on")
-        label = f"{'Double twist' if double else 'Twist'} block {length} mm, strength {strength}"
-        return (P.twist_block(length, strength, "ccw" if double else None), label, "Custom",
-                "Made to order: twist plugs on " + ("both ends." if double else "one end."), None)
-    if kind == "cover":
-        width = _whole(q.get("width", 20), 20, 100, 20, "width")
-        return (P.cover(width, length, strength), f"Cover {width} x {length} mm, strength {strength}", "Custom",
-                "Made to order: flat plate that snaps onto a face.", None)
+        a, b = _whole(q.get("across_a", 2), 1, 3, 1, "blocks across"), _whole(q.get("across_b", 1), 1, 3, 1, "blocks high")
+        if (a, b) == (1, 1):
+            raise ValueError("One block by itself is in the parts list already, at any length: use the \u2212 and + under its picture.")
+        if length < 40:        # generators.channel_stick takes its two ends from a longer block
+            raise ValueError("Blocks in one piece start at 40 mm long. For a flat one, choose 1 high: a part can be turned any way you like.")
+        return (P.channel_block(length, (a, b)), f"Block {length} mm, {a} x {b} bundle", "Custom",
+                "Made to order: hollow blocks in one piece, sockets on every face.", None)
     if kind == "wrap":
         panels = _whole(q.get("panels", 3), 2, 4, 1, "sides")
-        return (P.wrap_cover(panels, length, strength), f"Wrap cover, {panels} sides x {length} mm, strength {strength}",
-                "Custom", "Made to order: prints flat and folds round a block.", _print_wrap(panels, length, strength))
+        return (P.wrap_cover(panels, length, WRAP_MADE_AT), f"Wrap cover, {panels} sides x {length} mm",
+                "Custom", "Made to order: prints flat and folds round a block.", _print_wrap(panels, length, WRAP_MADE_AT))
     if kind == "hinge":
-        return (P.hinge(length, strength), f"Hinge {length} mm, strength {strength}", "Custom",
-                "Made to order: print-in-place hinge.", _print_hinge(length, strength))
+        return (P.hinge(length, HINGE_MADE_AT), f"Hinge {length} mm", "Custom",
+                "Made to order: print-in-place hinge.", _print_hinge(length, HINGE_MADE_AT))
     raise ValueError(f"unknown kind of part: {kind}")
 
 
@@ -531,10 +528,10 @@ def catalogue():
             "Flat plate that snaps onto a face.")
     for panels, l in ((3, 40), (4, 40), (3, 60)):
         add(f"Wrap cover, {panels} sides x {l} mm (generated)", "Covers",
-            lambda panels=panels, l=l: P.wrap_cover(panels, l, 4), "Prints flat and folds round a block.",
-            lambda panels=panels, l=l: _print_wrap(panels, l, 4))
+            lambda panels=panels, l=l: P.wrap_cover(panels, l, WRAP_MADE_AT), "Prints flat and folds round a block.",
+            lambda panels=panels, l=l: _print_wrap(panels, l, WRAP_MADE_AT))
     for length in (20, 40, 60):
-        add(f"Hinge {length} mm (generated)", "Hinges", lambda length=length: P.hinge(length, 3),
+        add(f"Hinge {length} mm (generated)", "Hinges", lambda length=length: P.hinge(length, HINGE_MADE_AT),
             "Print-in-place hinge, swings 90 degrees each way. Snap plugs.",
-            lambda length=length: _print_hinge(length, 3))
+            lambda length=length: _print_hinge(length, HINGE_MADE_AT))
     return [item for category in CATEGORY_ORDER for item in by_category[category]]
