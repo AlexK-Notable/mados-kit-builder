@@ -383,6 +383,8 @@ def custom(kind, **q):
     Raises ValueError with a message for the person asking when a setting is out of range."""
     strength = _whole(q.get("strength", 3), 0, 9, 1, "strength")
     length = _whole(q.get("length", 40), 20, 300, 20, "length")
+    if kind in ("block", "twist") and length < 40:        # generators.channel_stick takes its two ends from a longer block
+        raise ValueError("Blocks and twist blocks made here start at 40 mm long. The 20 mm ones are in the parts list already.")
     if kind == "block":
         a, b = _whole(q.get("across_a", 1), 1, 3, 1, "blocks across"), _whole(q.get("across_b", 1), 1, 3, 1, "blocks across")
         label = f"Block {length} mm" + (f", {a} x {b} bundle" if (a, b) != (1, 1) else "")

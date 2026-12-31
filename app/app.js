@@ -1952,7 +1952,7 @@ async function makeCustom() {
     query.set(input.name, input.type === "checkbox" ? (input.checked ? "1" : "") : input.value);
   }
   const status = $("custom-status");
-  status.textContent = "Making the part. This takes up to a minute…";
+  status.textContent = "Making the part. This takes about a minute, and a few minutes for a large block…";
   status.className = "small";
   $("custom-make").disabled = true;
   try {

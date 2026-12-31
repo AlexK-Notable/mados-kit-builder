@@ -49,7 +49,7 @@ computed by the Python side, and the JavaScript tests must reproduce them.
     examples/            example generated parts with their checks
     docs/                README pictures, the icon, the picture shown when the repository's link is shared
                          (`social-preview.png`, set by hand in the repository's settings), `optimisation-notes.md`
-    upstream/            the list of the author's files, and the 15 the launcher cuts parts from; the rest are downloaded, not committed
+    upstream/            the list of the author's files, and the 18 the launcher makes parts with; the rest are downloaded, not committed
     serve.py             thin launcher for `mados_kit.server`, so nothing needs installing to run
 
 Scripts in `tools/` and `examples/` add `src/` to the path themselves, so they run from a

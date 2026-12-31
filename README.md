@@ -146,8 +146,10 @@ what is missing:
     .venv/bin/pip install -r requirements.txt
     .venv/bin/python serve.py
 
-The author's files these parts are cut from come with this repository: his five joint
-tools (MADOS-CAD-01 to 05) and the prints of his 100 mm hinge (MADOS-20HO), in `upstream/`.
+The launcher also makes blocks up to three across and three high in one piece, which the
+page does not. The author's files these parts are made with come with this repository, in
+`upstream/`: his five joint tools (MADOS-CAD-01 to 05), his 100 mm block and hinge
+(MADOS-20BE and 20HO), and two joiners the openings are tried with (MADOS-20FC and 20GE).
 Generated parts are cut with the author's own joint tools, so they carry the same plug
 and socket shapes as his parts.
 
