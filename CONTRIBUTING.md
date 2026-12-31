@@ -25,7 +25,8 @@ To run the quick tests you need Node 20 or newer, and nothing else:
     node --test tests/app/*.test.mjs
 
 To make parts or rebuild the data you also need the Python packages and the author's
-files, which are downloaded and not kept here:
+files, which are not kept here. Printables only gives them to a person in a web browser, so
+the last command lists the pages to download from and how to put the files in place:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt

@@ -32,6 +32,7 @@ except Exception:                     # CAD packages not installed: the ready-ma
 
 building = threading.Lock()
 FETCH = "python3 tools/fetch_upstream.py"
+TOOLS = " ".join(f"MADOS-CAD-0{n}" for n in range(1, 6))     # the joint tools every made-to-order part is cut with
 
 
 def generator():
@@ -41,7 +42,8 @@ def generator():
                        "pip install -r requirements.txt and start it again.")
     if not glob.glob(os.path.join(HERE, "upstream", "MADOS-*", "*.step")):
         return False, ("The author's files, which new parts are cut from, are not on this computer yet. In the "
-                       f"builder's folder, run {FETCH} --step-only and then {FETCH} MADOS-20HO.")
+                       f"builder's folder, run {FETCH} --step-only {TOOLS} and it says where to download them; "
+                       f"for hinges, {FETCH} MADOS-20HO as well.")
     return True, ""
 
 
@@ -50,7 +52,7 @@ def in_words(error):
     missing = re.search(r"expected one (?:STEP file|STL) for (MADOS-[A-Z0-9-]+)", str(error))
     if missing:
         return (f"The author's file for {missing.group(1)}, which this part is cut from, is not on this computer. "
-                f"In the builder's folder, run {FETCH} {missing.group(1)} and try again.")
+                f"In the builder's folder, run {FETCH} {missing.group(1)}, download what it lists and try again.")
     return f"The part could not be made. The generator said: {type(error).__name__}: {error}"
 
 

@@ -7,7 +7,7 @@ The author publishes all ten strengths of every part as STL files; this compares
 
     python tools/check_strength.py                  # every part whose other strengths are on disk
     python tools/check_strength.py MADOS-20CD       # only these
-    python tools/fetch_upstream.py MADOS-20AA       # fetches all ten of a part (50 MB for this one)
+    python tools/fetch_upstream.py MADOS-20AA       # where to get all ten of a part (50 MB for this one)
 
 For each part, the mesh kept here must be his recommended file.  Then, for each other
 strength that is on disk:

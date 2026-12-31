@@ -144,8 +144,22 @@ part in another size" says which is missing:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
-    .venv/bin/python tools/fetch_upstream.py --step-only     # the author's files, from Printables
-    .venv/bin/python tools/fetch_upstream.py MADOS-20HO      # the hinge the generated hinges are cut from
+
+Printables, where the author publishes his files, only gives them to a person in a web
+browser, so download these yourself. From each of the first five
+pages take the one STEP file; from the last, the STL of every tightness you want hinges in:
+
+- [MADOS-CAD-01](https://www.printables.com/model/1903865/files): `MADOS Joint Tool.step`
+- [MADOS-CAD-02](https://www.printables.com/model/1903872/files): `MADOS Snap Fit Joint Tool Strength All.step`
+- [MADOS-CAD-03](https://www.printables.com/model/1903877/files): `MADOS Half Snap Fit Joint Tool Strength All.step`
+- [MADOS-CAD-04](https://www.printables.com/model/1903881/files): `MADOS Twist Joint Tool Strength All.step`
+- [MADOS-CAD-05](https://www.printables.com/model/1903884/files): `MADOS Diagonal Joint Tool Strength All.step`
+- [MADOS-20HO](https://www.printables.com/model/1902792/files): the hinge the generated hinges are
+  cut from, `MADOS-20HO-3.stl` for tightness 3 and so on (only for hinges)
+
+Then put them in place, giving the folder your browser saved them in, and start the builder:
+
+    .venv/bin/python tools/fetch_upstream.py --from ~/Downloads
     .venv/bin/python serve.py
 
 Generated parts are cut with the author's own joint tools, so they carry the same plug
@@ -217,10 +231,11 @@ write the download, `share.js` puts a build in a
 link, and `sw.js` with `offline.js` keeps the builder working without a connection. `AGENTS.md` says how the code is arranged and what it keeps to; `CONTRIBUTING.md`
 says how to report a wrong joint or send a change.
 
-`app/data/` is rebuilt from the author's files. Fetch them as above, plus the print files
-of the hinges and the 20AV block
-(`tools/fetch_upstream.py --recommended MADOS-20HA MADOS-20HB MADOS-20HC MADOS-20HD MADOS-20HK MADOS-20HM MADOS-20AV`),
-then run `tools/build_app_data.py` (about a quarter of an hour; `build_app_data.py NAME...`
+`app/data/` is rebuilt from the author's files: the STEP file of every part
+(`tools/fetch_upstream.py --step-only`) and the print files of the hinges and the 20AV block
+(`tools/fetch_upstream.py --recommended MADOS-20HA MADOS-20HB MADOS-20HC MADOS-20HD MADOS-20HK MADOS-20HM MADOS-20AV`).
+Each command lists the pages to download from and the command that puts the files in place.
+Then run `tools/build_app_data.py` (about a quarter of an hour; `build_app_data.py NAME...`
 rebuilds only the named parts) and `tools/build_tiles.py`, which cuts the repeating parts
 into sections and checks each against the mesh it was cut from.
 
