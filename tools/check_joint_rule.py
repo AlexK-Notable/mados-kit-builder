@@ -25,7 +25,7 @@ TOL = 0.05  # mm3
 
 
 def load(part):
-    return import_step(glob.glob(str(UP / part / "*.step"))[0])
+    return import_step(sorted(glob.glob(str(UP / part / "*.step")))[-1])
 
 
 def overlap(a, b):

@@ -103,9 +103,9 @@ FAMILIES = [
      "params": [{"key": "width", "label": "Width", "min": 20, "max": 200, "step": 20},
                 {"key": "length", "label": "Length", "min": 20, "max": 300, "step": 20}],
      "axes": [{"param": "width", "axis": 0, "origin": 0.0}, {"param": "length", "axis": 1, "origin": 0.0}],
-     "official": {"20x20": "MADOS-20CD", "20x40": "MADOS-20CE", "20x100": "MADOS-20CH"},
+     "official": {"20x20": "MADOS-20CD", "20x40": "MADOS-20CF", "20x100": "MADOS-20CH"},
      # recommended: by how many plugs the cover has, which is what makes it harder to press on
-     # [his file names: 20CD (4 plugs) and 20CE (8) "-2_Recommended", 20CH (20) "-1"; nothing of his lies between 8 and 20]
+     # [his file names: 20CD (4 plugs) and 20CF (8) "-2_Recommended", 20CH (20) "-1"; nothing of his lies between 8 and 20]
      "fit": {"made": 4, "by": "plugs", "recommended": [[0, 2], [20, 1]]},
      "make": lambda width, length: P.cover(width, length, 4),
      "reference": [{"width": w, "length": l} for w in (20, 40, 80) for l in (20, 40, 80)],

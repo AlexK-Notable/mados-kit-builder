@@ -5,8 +5,8 @@
 
 The app itself is the static folder app/; any web server can host it.  This one adds a
 single thing: when the Python packages in requirements.txt are installed, the app's
-"Custom part" button asks it to build blocks, twist blocks, covers, wrap covers and
-hinges at sizes the ready-made list does not have.  Made-to-order parts are kept in
+"Make a part in another size" asks it for what the page cannot make by itself: several
+blocks in one piece, and wrap covers and hinges of other lengths.  Made-to-order parts are kept in
 app/data/custom/ so builds that use them open again later.
 """
 import argparse
@@ -31,8 +31,6 @@ except Exception:                     # CAD packages not installed: the ready-ma
     A = None
 
 building = threading.Lock()
-FETCH = "python3 tools/fetch_upstream.py"
-TOOLS = " ".join(f"MADOS-CAD-0{n}" for n in range(1, 6))     # the joint tools every made-to-order part is cut with
 
 
 def generator():
@@ -41,9 +39,8 @@ def generator():
         return False, ("The Python packages that build parts are not installed. In the builder's folder, run "
                        "pip install -r requirements.txt and start it again.")
     if not glob.glob(os.path.join(HERE, "upstream", "MADOS-*", "*.step")):
-        return False, ("The author's files, which new parts are cut from, are not on this computer yet. In the "
-                       f"builder's folder, run {FETCH} --step-only {TOOLS} and it says where to download them; "
-                       f"for hinges, {FETCH} MADOS-20HO as well.")
+        return False, ("The author's files, which new parts are cut from, are missing from the builder's folder upstream. "
+                       "They come with the builder: download it again.")
     return True, ""
 
 
@@ -51,11 +48,11 @@ def in_words(error):
     """An error from the part generators, for someone who only wanted a part."""
     missing = re.search(r"expected one (?:STEP file|STL|recommended STL) for (MADOS-[A-Z0-9-]+)", str(error))
     if missing and "found []" not in str(error):
-        return (f"There is more than one of the author's files for {missing.group(1)} in the folder "
-                f"upstream/{missing.group(1)}, where only one belongs. Take out the one you added and try again.")
+        return (f"The folder upstream/{missing.group(1)} has two of the author's files where this part needs one. "
+                "Take out the one you added and try again.")
     if missing:
-        return (f"The author's file for {missing.group(1)}, which this part is cut from, is not on this computer. "
-                f"In the builder's folder, run {FETCH} {missing.group(1)}, download what it lists and try again.")
+        return (f"The author's file for {missing.group(1)}, which this part is cut from, is missing from the folder upstream. "
+                "It comes with the builder: download it again.")
     return f"The part could not be made. The generator said: {type(error).__name__}: {error}"
 
 
@@ -71,7 +68,8 @@ def generate(kind, settings):
     with building:
         part, label, category, note, print_mesh = A.custom(kind, **settings)
         index = read_custom()
-        for entry in index["parts"]:
+        ready = json.load(open(os.path.join(HERE, "app", "data", "catalog.json")))["parts"]        # some sizes come with the builder
+        for entry in ready + index["parts"]:
             if entry["name"] == part["name"]:
                 return entry
         entry = A.export_part(part, label, category, note, DATA, print_mesh, folder="custom/")

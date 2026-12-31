@@ -82,7 +82,7 @@ Every strength is the author's own: his plug shapes for that strength are put on
 part in place of the ones it is kept with, and wherever his file of that strength differs
 besides (the strength number engraved on the part, above all) that piece of his file is
 set in. Every strength the builder offers is checked against his own file. Joiners, which grip with bumps and threads of their
-own, use his file of that strength whole; the grub joiner is kept at his recommended strength only.
+own, use his file of that strength whole.
 
 **Printing.** "Download for printing" shows how many of each part to print, about how
 much filament that is, and which parts want finer layers, then gives a zip with:
@@ -105,7 +105,7 @@ onto the page.
 
 **Without a connection.** The builder keeps what it has fetched, so a part seen once is
 there next time without asking the network. On a web host, Build > Use without a
-connection offers to fetch everything (about 7 MB), after which the whole builder, the print
+connection offers to fetch everything (about 9 MB), after which the whole builder, the print
 files included, works with no connection at all. It can be installed like an app from
 the browser's menu.
 
@@ -156,7 +156,7 @@ and socket shapes as his parts.
 
     python3 tools/publish.py _site
 
-makes the copy to put on a host: 9 MB, of which a first visit fetches about 2 MB (under
+makes the copy to put on a host: 12 MB, of which a first visit fetches about 2 MB (under
 1 MB through a host that compresses text, which most do). In that copy the page's own
 files are kept in the browser as one checked set, so a second visit starts without
 fetching anything and a newer version takes over all at once when the visitor says so.
@@ -192,7 +192,7 @@ is made.
 ## What is in here
 
     app/                 the builder: a static web page, served as it is
-      data/              generated: catalogue, meshes, shared sections, part pictures (about 7.5 MB)
+      data/              generated: catalogue, meshes, shared sections, part pictures (about 9.5 MB)
       examples/          the example builds the Build menu offers
       vendor/            three.js and Manifold
     src/mados_kit/       the Python side
@@ -226,7 +226,7 @@ from and the command that puts the files in place:
     .venv/bin/python tools/build_app_data.py            # about a quarter of an hour; NAME... rebuilds only those parts
     .venv/bin/python tools/build_tiles.py               # cuts the repeating parts into sections and checks each
     .venv/bin/python tools/build_patches.py             # what each strength of a part has besides its plugs
-    .venv/bin/python tools/check_strength.py            # every part at every strength against his own file
+    .venv/bin/python tools/check_strength.py            # every part of his at every strength against his own file
 
 Run them in this order: rebuilding a part drops its patches.
 

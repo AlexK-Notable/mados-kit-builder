@@ -134,14 +134,15 @@ test("the parts list has a row for each strength a part is used at", () => {
   assert.deepEqual(rows, [["MADOS-20BA", null, 1, [4]], ["MADOS-20AA", 1, 2, [a.id, b.id]], ["MADOS-20AA", 3, 1, [c.id]]]);
 });
 
-test("a joiner offers the strengths the author publishes, and the grub its one", () => {
+test("a joiner offers the strengths the author publishes, the grub among them", () => {
   const scene = new Scene(catalog);
   const bar = partNamed("MADOS-20FT"), grub = partNamed("MADOS-20GE");
   assert.deepEqual(scene.strengthsOf(bar), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.equal(scene.strengthAt(bar, 0), bar.fit.recommended);
   assert.equal(scene.strengthAt(bar, 2), bar.fit.recommended + 2);
-  assert.deepEqual(scene.strengthsOf(grub), [grub.fit.made], "only his recommended grub can be fetched");
-  assert.equal(scene.strengthAt(grub, 3), grub.fit.made);
+  assert.deepEqual(scene.strengthsOf(grub), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(scene.strengthAt(grub, 0), 4, "what he recommends for it since he drew it again");
+  assert.equal(scene.strengthAt(grub, 9), 9, "no tighter than the tightest");
   for (const [strength, rel] of Object.entries(bar.print.strengths)) {
     assert.notEqual(Number(strength), bar.fit.made);
     assert.match(rel, /^print\/MADOS-20FT-\d\.[0-9a-f]{10}\.mkm$/);

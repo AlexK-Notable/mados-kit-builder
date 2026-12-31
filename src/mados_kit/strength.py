@@ -66,12 +66,9 @@ def published(number):
 
 
 def drawn_at(number):
-    """The strength of the author's STEP file of this part, or None."""
-    for name in _files(number):
-        found = re.search(r"-(\d)_CAD", name)
-        if found:
-            return int(found.group(1))
-    return None
+    """The strength of the author's STEP file of this part (the tightest, where he has several), or None."""
+    found = [re.search(r"-(\d)_CAD", name) for name in _files(number)]
+    return max((int(f.group(1)) for f in found if f), default=None)
 
 
 # ------------------------------------------------------------------ plugs
@@ -255,7 +252,6 @@ def patched(part, boxes, piece):
 def without_specks(man, least=1.0):
     """A solid without the sealed bubbles and loose specks smaller than `least` mm3 that
     joining two meshes of the same surface leaves [catalogue.BUBBLE_MAX is the same size]."""
-    import manifold3d as m3
     pieces = man.decompose()
     keep = [p for p in pieces if abs(p.volume()) >= least]
-    return man if len(keep) == len(pieces) else m3.Manifold.compose(keep)
+    return man if len(keep) == len(pieces) else M.put_together(keep)

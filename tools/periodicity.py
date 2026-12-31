@@ -15,7 +15,7 @@ from build123d import Align, Box, Compound, Pos, import_step
 
 UP = pathlib.Path(__file__).resolve().parent.parent / "upstream"
 part, period = sys.argv[1], float(sys.argv[2])
-shape = import_step(glob.glob(str(UP / part / "*.step"))[0])
+shape = import_step(sorted(glob.glob(str(UP / part / "*.step")))[-1])
 bb = shape.bounding_box()
 axis = sys.argv[3] if len(sys.argv) > 3 else max("XYZ", key=lambda a: getattr(bb.size, a))
 lo, hi = getattr(bb.min, axis), getattr(bb.max, axis)

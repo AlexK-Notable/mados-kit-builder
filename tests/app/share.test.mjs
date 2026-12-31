@@ -26,6 +26,17 @@ test("every example build comes back from a link exactly as it went in", async (
   }
 });
 
+test("a build saved with a part's old number opens with the part under its new one", () => {
+  assert.deepEqual(catalog.renumbered, { "MADOS-20CE": "MADOS-20CF" });
+  for (const [was, now] of Object.entries(catalog.renumbered)) {
+    assert.ok(!catalog.parts.some((p) => p.name === was) && catalog.parts.some((p) => p.name === now));
+    const pose = { r: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], t: [0, 0, 10] };
+    const scene = new Scene(catalog);
+    scene.load({ format: "mados-kit build", version: 1, items: [{ name: was, pose, angles: [], fit: 2 }] });
+    assert.deepEqual(scene.toJSON().items, [{ name: now, pose, angles: [], fit: 2 }]);
+  }
+});
+
 test("the examples listed are the examples that exist, each one joined piece", () => {
   const index = JSON.parse(readFileSync(join(app, "examples", "index.json"), "utf8"));
   assert.deepEqual(index.map((e) => e.file).sort(), examples.slice().sort());

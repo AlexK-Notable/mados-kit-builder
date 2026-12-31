@@ -150,7 +150,7 @@ def tidy(man):
         assert keep, "nothing left of the part"
         if len(keep) < len(pieces):
             removed += len(pieces) - len(keep)
-            man = manifold3d.Manifold.compose(keep)
+            man = M.put_together(keep)
     return man, removed
 
 
@@ -392,7 +392,10 @@ def custom(kind, **q):
         if (a, b) == (1, 1):
             raise ValueError("One block by itself is in the parts list already, at any length: use the \u2212 and + under its picture.")
         if length < 40:        # generators.channel_stick takes its two ends from a longer block
-            raise ValueError("Blocks in one piece start at 40 mm long. For a flat one, choose 1 high: a part can be turned any way you like.")
+            long, wide = max(a, b), min(a, b)
+            raise ValueError("Blocks in one piece start at 40 mm long. This one is the same as " + (
+                f"a single block of {20 * long} mm, which is in the parts list already." if wide == 1 else
+                f"length {20 * long}, {wide} across and 1 high, lying down."))
         return (P.channel_block(length, (a, b)), f"Block {length} mm, {a} x {b} bundle", "Custom",
                 "Made to order: hollow blocks in one piece, sockets on every face.", None)
     if kind == "wrap":
@@ -458,6 +461,10 @@ OFFICIAL_USE.update({
                   "block's face; the boss left outside sits in the hollow on the pointed side of a plate, which ends up "
                   "level with the block's face.",
 })
+
+
+# Parts the author has given another number, for builds saved under the old one (scene.js, load).
+RENUMBERED = {"MADOS-20CE": "MADOS-20CF"}      # the 40 x 20 mm cover [his Printables page 1902196, read 2026-12-31]
 
 
 def official_parts():

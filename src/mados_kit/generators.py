@@ -23,7 +23,7 @@ TILE = 20.0            # [measured] socket pinwheel and all interiors repeat eve
 SOCKET_DEPTH = 4.2     # [measured: MADOS-CAD-01]
 CUTTER_VOLUME = 46.393  # mm3 [measured: MADOS-CAD-01]
 
-# covers [measured: MADOS-20CD, -20CE, -20CK with tools/cover_rule.py]
+# covers [measured: MADOS-20CD, -20CF, -20CK with tools/cover_rule.py]
 COVER_PLATE = 1.0        # plate thickness, z -1..0
 COVER_PLUG = 2.4         # half-snap plug height above the plate
 COVER_EDGE_TOP = 0.4     # top edge bevel, 0.4 x 0.4
@@ -39,7 +39,9 @@ HINGE_SOURCE = "MADOS-20HO"   # 100 mm hinge, long axis X, x -10..90
 
 @functools.lru_cache(maxsize=None)
 def load(part):
-    paths = glob.glob(os.path.join(UP, part, "*.step"))
+    paths = sorted(glob.glob(os.path.join(UP, part, "*.step")))
+    if len(paths) > 1 and all(re.search(r"-\d_CAD\.step$", p) for p in paths):
+        paths = paths[-1:]          # MADOS-20CD has one for each of five strengths [his page, 2026-12-31]: the tightest, as strength.drawn_at
     assert len(paths) == 1, f"expected one STEP file for {part}, found {paths}"
     return import_step(paths[0])
 
@@ -164,6 +166,13 @@ def mesh_union(parts):
     out = m3.Manifold.batch_boolean(list(parts), m3.OpType.Add)
     assert out.status() == m3.Error.NoError, out.status()
     return out
+
+
+def put_together(pieces):
+    """Pieces that decompose() gave, as one mesh again.  manifold3d 3 does it with compose, which 4
+    no longer has; there a piece keeps the hollows inside it, so adding the pieces is the same."""
+    import manifold3d as m3
+    return m3.Manifold.compose(pieces) if hasattr(m3.Manifold, "compose") else mesh_union(pieces)
 
 
 def plane_area(man, axis, value, tol=1e-4):

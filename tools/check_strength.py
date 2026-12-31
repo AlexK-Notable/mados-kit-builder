@@ -46,6 +46,9 @@ ANSWERS = os.path.join(ROOT, "tests", "app", "strength.json")
 STORED_MAX = 0.06      # mm: how far the mesh kept may be from his recommended file [0.045 at most, on MADOS-20DN]
 SAME_MAX = 0.45        # mm3 a plug: how far a plug made here may be from his [0.322 at most, on MADOS-20AI; one strength off reads 0.052 more at least]
 ELSEWHERE_MAX = 0.05   # mm3: how far the rest of the part may be from his file, beyond what the kept mesh already is [0.017 at most; 0.189 at least without the patches]
+FILM_MAX = 0.5         # micrometres: how far a joiner's kept file may be from his, as a film over its whole surface: what keeping points
+                       # to the micrometre does [measured 2026-12-31 on the nine channel and plate joiners at every strength: 0.23 at most;
+                       # against his file one strength off: 1.08 at least]
 t0 = time.time()
 catalog = json.load(open(os.path.join(OUT, "catalog.json")))
 failures = []
@@ -135,18 +138,20 @@ for entry in catalog["parts"]:
                   f"the rest of the part {elsewhere:+.3f} mm3{f' ({bare:+.3f} without its patch)' if patched else ' (no patch)'}; {len(part.decompose())} piece(s)")
     elif "strengths" in entry["print"]:
         made = entry["fit"]["made"]
-        volumes = {str(made): round(float(from_file(entry["print"]["mesh"]).volume()), 2)}
-        for s, rel in entry["print"]["strengths"].items():
+        volumes = {}
+        for s, rel in [(str(made), entry["print"]["mesh"]), *entry["print"]["strengths"].items()]:
             kept, his = from_file(rel), S.stl_at(name, int(s))
             volumes[s] = round(float(kept.volume()), 2)
             if his is not None:
                 compared += 1
                 off = difference(kept, his)
-                check(off < 2e-4 * his.volume() + 0.05, f"{name} at {s}: the file kept is his, {off:.3f} mm3 off of {his.volume():.0f}")
+                film = 1000 * off / his.surface_area()
+                check(film < FILM_MAX, f"{name} at {s}: the file kept is his, {film:.2f} micrometres off all over")
         answers[name] = volumes
 
 if failures:
     print(f"\nFAILED: {len(failures)} check(s)\n   " + "\n   ".join(failures))
     sys.exit(1)
+answers = {name: row for name, row in answers.items() if any(p["name"] == name for p in catalog["parts"])}     # not of parts since renumbered
 json.dump(answers, open(ANSWERS, "w"), indent=0, sort_keys=True)
 print(f"\n{compared} comparisons with the author's files of other strengths; volumes of {len(answers)} parts written to {os.path.relpath(ANSWERS, ROOT)}  ({time.time() - t0:.0f} s)")

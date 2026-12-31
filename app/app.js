@@ -1833,7 +1833,7 @@ function rememberRecent(name) {
 
 function drawRecent() {
   let names = [];
-  try { names = JSON.parse(store.get(`${STORE}-recent`) ?? "[]").filter((n) => scene.parts.has(n)); } catch { /* none */ }
+  try { names = [...new Set(JSON.parse(store.get(`${STORE}-recent`) ?? "[]").map((n) => catalog.renumbered?.[n] ?? n))].filter((n) => scene.parts.has(n)); } catch { /* none */ }
   const list = $("cards");
   list.querySelector("h2[data-heading='recent']")?.remove();
   list.querySelector(".cards[data-category='recent']")?.remove();
@@ -2501,8 +2501,8 @@ async function start() {
     try {
       // parts made to order live beside the launcher that made them
       const made = await fetch("api/custom");
-      // a size made to order before the page could make it itself is now the family's to make
-      if (made.ok) catalog.parts.push(...(await made.json()).parts.filter((p) => !families.fromName(catalog, p.name)));
+      // a size made to order before the page could make it itself is now the family's to make, or in the list
+      if (made.ok) catalog.parts.push(...(await made.json()).parts.filter((p) => !families.fromName(catalog, p.name) && !catalog.parts.some((q) => q.name === p.name)));
     } catch { /* no made-to-order parts here */ }
   }
   scene = new Scene(catalog);

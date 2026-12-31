@@ -806,6 +806,8 @@ export class Scene {
 
   load(data) {
     if (!data || data.format !== "mados-kit build") throw new Error("not a MADOS kit build file");
+    // a part the author has since given another number opens under the new one
+    data = { ...data, items: data.items.map((it) => ({ ...it, name: this.catalog.renumbered?.[it.name] ?? it.name })) };
     const missing = data.items.filter((it) => !this.parts.has(it.name)).map((it) => it.name);
     if (missing.length) throw new Error(`this build uses parts the catalogue does not have: ${[...new Set(missing)].join(", ")}`);
     this.items = [];
