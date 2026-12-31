@@ -24,8 +24,9 @@ To run the quick tests you need Node 20 or newer, and nothing else:
 
     node --test tests/app/*.test.mjs
 
-To make parts or rebuild the data you also need the Python packages and the author's
-files, which are downloaded and not kept here:
+To make parts you also need the Python packages, and to rebuild the data all of the author's
+files, most of which are not kept here. Printables only gives them to a person in a web browser, so
+the last command lists the pages to download from and how to put the files in place:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
@@ -61,7 +62,7 @@ The quick tests also run on every push and pull request.
 - Comments say why, in plain words. Numbers say where they came from.
 - Text on screen is written for someone who has never seen the system before.
 - No new dependencies in `app/`: it is a static page that any host can serve.
-- Do not commit the author's files (`upstream/MADOS-*`) or anything personal.
+- Do not commit more of the author's files (`upstream/MADOS-*`) than the ones already here, or anything personal.
 
 ## Licence
 

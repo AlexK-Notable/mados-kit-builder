@@ -8,7 +8,7 @@ that is not his tool's (the loosest MADOS-20AB has more material in each).  For 
 where his file of that strength is something else, and keeps the block of his file round
 it (src/mados_kit/strength.py); the app sets those into the part.
 
-    python tools/fetch_upstream.py               # every file of every part, about 1.5 GB, once
+    python tools/fetch_upstream.py               # where to get every file of every part, about 1.5 GB, once
     python tools/build_patches.py                 # every part that has plugs
     python tools/build_patches.py MADOS-20CD      # only these
 

@@ -139,15 +139,15 @@ official joint shapes. Four kinds of joint are modelled:
 
 Blocks, twist blocks and covers of any size need nothing: the page makes them, at any
 joint strength. Wrap covers and hinges at other lengths are made by the launcher,
-which needs the Python packages and the author's files; until both are there, "Make a
-part in another size" says which is missing:
+which needs the Python packages; until they are there, "Make a part in another size" says
+what is missing:
 
     python3 -m venv .venv
     .venv/bin/pip install -r requirements.txt
-    .venv/bin/python tools/fetch_upstream.py --step-only     # the author's files, from Printables
-    .venv/bin/python tools/fetch_upstream.py MADOS-20HO      # the hinge the generated hinges are cut from
     .venv/bin/python serve.py
 
+The author's files these parts are cut from come with this repository: his five joint
+tools (MADOS-CAD-01 to 05) and the prints of his 100 mm hinge (MADOS-20HO), in `upstream/`.
 Generated parts are cut with the author's own joint tools, so they carry the same plug
 and socket shapes as his parts.
 
@@ -207,7 +207,7 @@ is made.
     tools/               scripts that build the data, check it, measure the author's files, and take the pictures
     examples/            ten example generated parts with their checks
     docs/                pictures for this page, and a running log of ways to make the builder faster and smaller
-    upstream/            the list of the author's files; the files themselves are downloaded, not kept here
+    upstream/            the list of the author's files, and the few that made-to-order parts are cut from; the rest are downloaded
     serve.py             starts the builder: python3 serve.py
 
 In `app/`: `kit.js` is the joint rule, `scene.js` the build, `app.js` the interface,
@@ -217,10 +217,12 @@ write the download, `share.js` puts a build in a
 link, and `sw.js` with `offline.js` keeps the builder working without a connection. `AGENTS.md` says how the code is arranged and what it keeps to; `CONTRIBUTING.md`
 says how to report a wrong joint or send a change.
 
-`app/data/` is rebuilt from the author's files. Fetch them as above, plus the print files
-of the hinges and the 20AV block
-(`tools/fetch_upstream.py --recommended MADOS-20HA MADOS-20HB MADOS-20HC MADOS-20HD MADOS-20HK MADOS-20HM MADOS-20AV`),
-then run `tools/build_app_data.py` (about a quarter of an hour; `build_app_data.py NAME...`
+`app/data/` is rebuilt from the author's files: the STEP file of every part
+(`tools/fetch_upstream.py --step-only`) and the print files of the hinges and the 20AV block
+(`tools/fetch_upstream.py --recommended MADOS-20HA MADOS-20HB MADOS-20HC MADOS-20HD MADOS-20HK MADOS-20HM MADOS-20AV`).
+Printables only gives them to a person in a web browser, so each command lists the pages to
+download from and the command that puts the files in place.
+Then run `tools/build_app_data.py` (about a quarter of an hour; `build_app_data.py NAME...`
 rebuilds only the named parts) and `tools/build_tiles.py`, which cuts the repeating parts
 into sections and checks each against the mesh it was cut from.
 
@@ -245,7 +247,7 @@ The code and generated data of this project are dedicated to the public domain u
 
 MADOS, its parts, part names and part descriptions are the work of
 [MADOS 3D](https://www.mados3d.com/), who publish the parts under CC0. The meshes in
-`app/data/` are made from those files.
+`app/data/` are made from those files, and the files in `upstream/` are his, unchanged.
 
 [three.js](https://threejs.org/) draws the 3D view and is included in `app/vendor/`
 under the MIT licence (`app/vendor/LICENSE-three.txt`).
