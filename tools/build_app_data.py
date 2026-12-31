@@ -49,11 +49,12 @@ for label, category, note, make, print_mesh in A.catalogue():
     if only:
         # labels are reworded when a part is described, so an official part is found by its number
         code = re.search(r"\((20[A-Z]{2})\)$", label)
-        was = next((p for p in previous["parts"] if (p["name"] == f"MADOS-{code.group(1)}" if code else p["label"] == label)), None)
+        number = f"MADOS-{code.group(1)}" if code else None
+        was = next((p for p in previous["parts"] if (A.RENUMBERED.get(p["name"], p["name"]) == number if code else p["label"] == label)), None)
         if was is None:
             sizes.append((label, category, note, make))
             continue                # a generated size its family now makes (tools/build_tiles.py); not kept one by one
-        if was["name"] not in only:
+        if (number or was["name"]) not in only:
             catalog["parts"].append(was)
             continue
     part = make()
@@ -71,13 +72,19 @@ for label, category, note, make, print_mesh in A.catalogue():
           f"{len(entry['joints'])} joints  [{time.time() - t0:.0f}s]", flush=True)
 # The author's plugs, every kind at every strength, for the app to put on a part in place of
 # the ones it was stored with (strength.py).  Named by their content, so rebuilding them changes nothing.
-catalog["plugs"] = {kind: [A.write_mesh(S.plug_tool(kind, strength), OUT, f"print/plug_{kind}_{strength}.mkm")[0] for strength in S.STRENGTHS]
-                    for kind in K.PLUG_KINDS}
+if only and "plugs" in previous:                        # his plug tools are not among the parts rebuilt, and another version of
+    catalog["plugs"] = previous["plugs"]               # the CAD packages would write the same shapes in other triangles
+else:
+    catalog["plugs"] = {kind: [A.write_mesh(S.plug_tool(kind, strength), OUT, f"print/plug_{kind}_{strength}.mkm")[0] for strength in S.STRENGTHS]
+                        for kind in K.PLUG_KINDS}
+catalog["renumbered"] = A.RENUMBERED
 catalog["plug_cut"] = {kind: v["height"] + S.CUT_OVER for kind, v in K.PLUG_KINDS.items()}
 if only:                                                # the sections and families tools/build_tiles.py made stay as they are
     for key in ("tiles", "families", "section"):
         if key in previous:
             catalog[key] = previous[key]
+    for family in catalog.get("families", []):
+        family["official"] = {size: A.RENUMBERED.get(name, name) for size, name in family.get("official", {}).items()}
     if any("mesh" in entry["print"] and entry["name"] in TILED for _, entry in built.values()):
         print("note: a part that is kept as sections was rebuilt whole; run tools/build_tiles.py to cut it again")
 store.save(OUT, catalog)                        # and clears away the files of parts that changed

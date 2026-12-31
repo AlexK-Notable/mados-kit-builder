@@ -79,8 +79,12 @@ def downloads(folder):
     found = {}
     for path in sorted(p for p in folder.iterdir() if p.is_file()):
         found.setdefault(plain(path.name), []).append((path.stat().st_size, path.read_bytes))
-        if zipfile.is_zipfile(path):
-            z = zipfile.ZipFile(path)
+        if path.suffix.lower() == ".zip":
+            try:
+                z = zipfile.ZipFile(path)
+            except (zipfile.BadZipFile, OSError) as e:
+                print(f"{path.name} did not arrive whole and was passed over: {e}")
+                continue
             for i in z.infolist():
                 found.setdefault(plain(i.filename.rpartition("/")[2]), []).append(
                     (i.file_size, lambda z=z, i=i: z.read(i)))

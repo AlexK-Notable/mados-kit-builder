@@ -51,7 +51,7 @@ for part, length in (("MADOS-20BB", 40), ("MADOS-20BC", 60), ("MADOS-20BD", 80),
 for part, length in (("MADOS-20AB", 40), ("MADOS-20AC", 60), ("MADOS-20AD", 80)):
     compare(f"twist block {length}", M.twist_block(length, strength(part))[0], part)
 for part, (w, l) in (("MADOS-20CA", (10, 10)), ("MADOS-20CB", (20, 10)), ("MADOS-20CC", (40, 10)),
-                     ("MADOS-20CD", (20, 20)), ("MADOS-20CE", (20, 40)), ("MADOS-20CH", (20, 100))):
+                     ("MADOS-20CD", (20, 20)), ("MADOS-20CF", (20, 40)), ("MADOS-20CH", (20, 100))):
     compare(f"cover {w} x {l}", M.cover(w, l, strength(part))[0], part)
 for part, panels, length in (("MADOS-20CK", 3, 40), ("MADOS-20CL", 4, 40), ("MADOS-20CQ", 3, 100), ("MADOS-20CR", 4, 100)):
     compare(f"wrap cover {panels} x {length}", M.wrap_cover(panels, length, strength(part))[0], part)
@@ -59,8 +59,8 @@ for part, panels, length in (("MADOS-20CK", 3, 40), ("MADOS-20CL", 4, 40), ("MAD
 print("controls (must differ):")
 # twist strengths differ by under 1 mm3 in volume, so the control is the mirrored joint
 compare("twist block 40, anticlockwise", M.twist_block(40, strength("MADOS-20AB"), clockwise=False)[0], "MADOS-20AB", expect_ok=False)
-wrong = (strength("MADOS-20CE") + 3) % 10
-compare(f"cover 20 x 40 at strength {wrong}", M.cover(20, 40, wrong)[0], "MADOS-20CE", expect_ok=False)
+wrong = (strength("MADOS-20CF") + 3) % 10
+compare(f"cover 20 x 40 at strength {wrong}", M.cover(20, 40, wrong)[0], "MADOS-20CF", expect_ok=False)
 compare("wrap 3 x 40, all plugs strong", M.wrap_cover(3, 40, strength("MADOS-20CK"), inner_strength=strength("MADOS-20CK"))[0],
         "MADOS-20CK", expect_ok=False)
 

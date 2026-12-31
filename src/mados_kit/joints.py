@@ -242,13 +242,16 @@ def detect_ports(man, kinds=tuple(PLUG_KINDS), grid_origin=None):
 HOLE = "hole"                 # the joint system of the author's "Internal Thread"
 STUD = "stud"                 # what goes in a hole: the grub joiner, or a plate joiner's boss
 HOLE_PROBE = "MADOS-20GE"     # the grub joiner: drawn standing on Z, centred on the origin, 20 mm long
+HOLE_PROBE_STRENGTH = 5       # the one the numbers here were measured with; not the one he recommends printing, which he may change
+                              # [measured 2026-12-31 half in MADOS-20BA: 5 reads 1.50 mm3, and so did his earlier drawing of it; 4, which he
+                              #  recommends since, 0.095, too loose to tell a threaded hole by]
 HOLE_CLICK = (0.3, 3.0)       # mm3 of thread interference when the grub sits half in a hole
                               # [measured on MADOS-20BA: 1.08 - 1.16 half in, 2.1 fully in; 4 or more when 1 mm off]
 
 
 @functools.lru_cache(maxsize=None)
 def hole_probe():
-    bodies, _ = M.recommended_stl(HOLE_PROBE)
+    bodies = M.stock_stl_bodies(HOLE_PROBE, HOLE_PROBE_STRENGTH)
     assert len(bodies) == 1
     return bodies[0]
 

@@ -38,7 +38,7 @@ def placed_plug(strength, cx, cy, quarter_turns):
     return Pos(cx, cy, 0) * Rot(0, 0, 90 * quarter_turns) * Rot(90, 0, 0) * Pos(5, 0, -5) * plugs[strength]
 
 
-for part in ("MADOS-20CA", "MADOS-20CD", "MADOS-20CE", "MADOS-20CK"):
+for part in ("MADOS-20CA", "MADOS-20CD", "MADOS-20CF", "MADOS-20CK"):
     shape, path = load(part)
     strength = int(re.search(r"-(\d)_CAD", path).group(1))
     cover = shape.solids()[0]

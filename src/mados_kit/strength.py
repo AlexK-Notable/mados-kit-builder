@@ -66,12 +66,9 @@ def published(number):
 
 
 def drawn_at(number):
-    """The strength of the author's STEP file of this part, or None."""
-    for name in _files(number):
-        found = re.search(r"-(\d)_CAD", name)
-        if found:
-            return int(found.group(1))
-    return None
+    """The strength of the author's STEP file of this part (the tightest, where he has several), or None."""
+    found = [re.search(r"-(\d)_CAD", name) for name in _files(number)]
+    return max((int(f.group(1)) for f in found if f), default=None)
 
 
 # ------------------------------------------------------------------ plugs
