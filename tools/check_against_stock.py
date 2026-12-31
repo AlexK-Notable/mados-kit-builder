@@ -22,7 +22,8 @@ fails = []
 
 
 def strength(part):
-    return int(re.search(r"-(\d)_CAD", glob.glob(os.path.join(M.UP, part, "*.step"))[0]).group(1))
+    """Of his STEP file, the tightest where he has several: the one generators.load reads."""
+    return int(re.search(r"-(\d)_CAD", sorted(glob.glob(os.path.join(M.UP, part, "*.step")))[-1]).group(1))
 
 
 def compare(tag, gen, part, expect_ok=True):

@@ -138,8 +138,8 @@ for entry in catalog["parts"]:
                   f"the rest of the part {elsewhere:+.3f} mm3{f' ({bare:+.3f} without its patch)' if patched else ' (no patch)'}; {len(part.decompose())} piece(s)")
     elif "strengths" in entry["print"]:
         made = entry["fit"]["made"]
-        volumes = {str(made): round(float(from_file(entry["print"]["mesh"]).volume()), 2)}
-        for s, rel in entry["print"]["strengths"].items():
+        volumes = {}
+        for s, rel in [(str(made), entry["print"]["mesh"]), *entry["print"]["strengths"].items()]:
             kept, his = from_file(rel), S.stl_at(name, int(s))
             volumes[s] = round(float(kept.volume()), 2)
             if his is not None:

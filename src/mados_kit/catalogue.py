@@ -150,7 +150,7 @@ def tidy(man):
         assert keep, "nothing left of the part"
         if len(keep) < len(pieces):
             removed += len(pieces) - len(keep)
-            man = manifold3d.Manifold.compose(keep)
+            man = M.put_together(keep)
     return man, removed
 
 

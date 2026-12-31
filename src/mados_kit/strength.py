@@ -252,7 +252,6 @@ def patched(part, boxes, piece):
 def without_specks(man, least=1.0):
     """A solid without the sealed bubbles and loose specks smaller than `least` mm3 that
     joining two meshes of the same surface leaves [catalogue.BUBBLE_MAX is the same size]."""
-    import manifold3d as m3
     pieces = man.decompose()
     keep = [p for p in pieces if abs(p.volume()) >= least]
-    return man if len(keep) == len(pieces) else m3.Manifold.compose(keep)
+    return man if len(keep) == len(pieces) else M.put_together(keep)

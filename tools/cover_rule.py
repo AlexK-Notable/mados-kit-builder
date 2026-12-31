@@ -18,7 +18,7 @@ UP = pathlib.Path(__file__).resolve().parent.parent / "upstream"
 
 
 def load(part):
-    path = glob.glob(str(UP / part / "*.step"))[0]
+    path = sorted(glob.glob(str(UP / part / "*.step")))[-1]
     return import_step(path), path
 
 

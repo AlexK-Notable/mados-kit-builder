@@ -168,6 +168,13 @@ def mesh_union(parts):
     return out
 
 
+def put_together(pieces):
+    """Pieces that decompose() gave, as one mesh again.  manifold3d 3 does it with compose, which 4
+    no longer has; there a piece keeps the hollows inside it, so adding the pieces is the same."""
+    import manifold3d as m3
+    return m3.Manifold.compose(pieces) if hasattr(m3.Manifold, "compose") else mesh_union(pieces)
+
+
 def plane_area(man, axis, value, tol=1e-4):
     """Total area of the triangles of `man` lying in the plane axis = value."""
     import numpy as np

@@ -77,14 +77,15 @@ if only and "plugs" in previous:                        # his plug tools are not
 else:
     catalog["plugs"] = {kind: [A.write_mesh(S.plug_tool(kind, strength), OUT, f"print/plug_{kind}_{strength}.mkm")[0] for strength in S.STRENGTHS]
                         for kind in K.PLUG_KINDS}
-catalog["renumbered"] = A.RENUMBERED
+names = {p["name"] for p in catalog["parts"]}           # a part not rebuilt yet is still there under its old number
+catalog["renumbered"] = {old: new for old, new in A.RENUMBERED.items() if new in names}
 catalog["plug_cut"] = {kind: v["height"] + S.CUT_OVER for kind, v in K.PLUG_KINDS.items()}
 if only:                                                # the sections and families tools/build_tiles.py made stay as they are
     for key in ("tiles", "families", "section"):
         if key in previous:
             catalog[key] = previous[key]
     for family in catalog.get("families", []):
-        family["official"] = {size: A.RENUMBERED.get(name, name) for size, name in family.get("official", {}).items()}
+        family["official"] = {size: catalog["renumbered"].get(name, name) for size, name in family.get("official", {}).items()}
     if any("mesh" in entry["print"] and entry["name"] in TILED for _, entry in built.values()):
         print("note: a part that is kept as sections was rebuilt whole; run tools/build_tiles.py to cut it again")
 store.save(OUT, catalog)                        # and clears away the files of parts that changed
